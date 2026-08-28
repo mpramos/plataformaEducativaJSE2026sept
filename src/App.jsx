@@ -9,7 +9,7 @@ import { Courses } from './pages/Courses'
 import { Dashboard } from './pages/Dashboard'
 import { LessonDetail } from './pages/LessonDetail'
 import { Login } from './pages/Login'
-import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
+import { Profile } from './pages/Profile'
 import { Progress } from './pages/Progress'
 import { QuizDetail } from './pages/QuizDetail'
 import { QuizResult } from './pages/QuizResult'
@@ -43,7 +43,7 @@ function App() {
             element={<QuizResult />}
           />
           <Route path="progress" element={<Progress />} />
-          <Route path="profile" element={<ProfilePlaceholder />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
       </Route>
 
