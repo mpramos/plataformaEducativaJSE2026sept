@@ -1,21 +1,36 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import { getLessonById } from '../services/courseService'
+import {
+  getLessonProgress,
+  setLessonCompleted,
+} from '../services/progressService'
 
 export function LessonDetail() {
   const { lessonId } = useParams()
+  const { user } = useAuth()
   const [lesson, setLesson] = useState(null)
+  const [completed, setCompleted] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [progressError, setProgressError] = useState('')
 
   useEffect(() => {
     let active = true
 
     async function loadLesson() {
       try {
-        const selectedLesson = await getLessonById(lessonId)
+        const [selectedLesson, savedProgress] = await Promise.all([
+          getLessonById(lessonId),
+          getLessonProgress(user.id, lessonId),
+        ])
 
-        if (active) setLesson(selectedLesson)
+        if (active) {
+          setLesson(selectedLesson)
+          setCompleted(savedProgress?.completed ?? false)
+        }
       } catch {
         if (active) {
           setErrorMessage('No pudimos cargar la lección. Inténtalo nuevamente.')
@@ -30,7 +45,23 @@ export function LessonDetail() {
     return () => {
       active = false
     }
-  }, [lessonId])
+  }, [lessonId, user.id])
+
+  async function handleProgressToggle() {
+    const nextCompleted = !completed
+
+    setSaving(true)
+    setProgressError('')
+
+    try {
+      await setLessonCompleted(user.id, lesson.id, nextCompleted)
+      setCompleted(nextCompleted)
+    } catch {
+      setProgressError('No se pudo actualizar el progreso.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -89,6 +120,36 @@ export function LessonDetail() {
         </h1>
         <div className="mt-8 max-w-3xl whitespace-pre-wrap leading-8 text-slate-700">
           {lesson.content || 'Esta lección aún no tiene contenido disponible.'}
+        </div>
+
+        <div className="mt-8 border-t border-slate-200 pt-6">
+          <p
+            className={
+              completed
+                ? 'font-semibold text-emerald-700'
+                : 'font-medium text-slate-600'
+            }
+          >
+            {completed ? '✓ Lección completada' : '○ Lección pendiente'}
+          </p>
+          <button
+            className="mt-4 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={saving}
+            onClick={handleProgressToggle}
+            type="button"
+          >
+            {saving
+              ? 'Guardando...'
+              : completed
+                ? 'Marcar como pendiente'
+                : 'Marcar como completada'}
+          </button>
+
+          {progressError && (
+            <p className="mt-3 text-sm text-red-700" role="alert">
+              {progressError}
+            </p>
+          )}
         </div>
       </article>
     </section>

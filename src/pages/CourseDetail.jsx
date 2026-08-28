@@ -1,16 +1,25 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ModuleSection } from '../components/courses/ModuleSection'
+import { ProgressBar } from '../components/progress/ProgressBar'
+import { useAuth } from '../hooks/useAuth'
 import {
   getCourseById,
   getLessonsByModuleIds,
   getModulesByCourse,
 } from '../services/courseService'
+import { getCourseProgress } from '../services/progressService'
 
 export function CourseDetail() {
   const { courseId } = useParams()
+  const { user } = useAuth()
   const [course, setCourse] = useState(null)
   const [modules, setModules] = useState([])
+  const [progress, setProgress] = useState({
+    completedLessons: 0,
+    percentage: 0,
+    totalLessons: 0,
+  })
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -32,15 +41,23 @@ export function CourseDetail() {
         const lessons = await getLessonsByModuleIds(
           courseModules.map((module) => module.id),
         )
+        const courseProgress = await getCourseProgress(
+          user.id,
+          lessons.map((lesson) => lesson.id),
+        )
         const lessonsByModule = groupLessonsByModule(lessons)
         const modulesWithLessons = courseModules.map((module) => ({
           ...module,
-          lessons: lessonsByModule[module.id] ?? [],
+          lessons: (lessonsByModule[module.id] ?? []).map((lesson) => ({
+            ...lesson,
+            completed: courseProgress.completedLessonIds.has(lesson.id),
+          })),
         }))
 
         if (active) {
           setCourse(selectedCourse)
           setModules(modulesWithLessons)
+          setProgress(courseProgress)
         }
       } catch {
         if (active) {
@@ -56,7 +73,7 @@ export function CourseDetail() {
     return () => {
       active = false
     }
-  }, [courseId])
+  }, [courseId, user.id])
 
   if (loading) {
     return (
@@ -109,6 +126,26 @@ export function CourseDetail() {
           {course.description || 'Sin descripción disponible.'}
         </p>
       </header>
+
+      <section
+        className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        aria-labelledby="course-progress-title"
+      >
+        <h2
+          className="text-xl font-semibold text-slate-900"
+          id="course-progress-title"
+        >
+          Progreso del curso
+        </h2>
+        <div className="mt-5">
+          <ProgressBar
+            completedLessons={progress.completedLessons}
+            label={`Progreso de ${course.title}`}
+            percentage={progress.percentage}
+            totalLessons={progress.totalLessons}
+          />
+        </div>
+      </section>
 
       <section className="mt-8" aria-labelledby="course-content-title">
         <h2

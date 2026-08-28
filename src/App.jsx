@@ -10,7 +10,7 @@ import { DashboardPlaceholder } from './pages/DashboardPlaceholder'
 import { LessonDetail } from './pages/LessonDetail'
 import { Login } from './pages/Login'
 import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
-import { ProgressPlaceholder } from './pages/ProgressPlaceholder'
+import { Progress } from './pages/Progress'
 import { Register } from './pages/Register'
 
 function HomeRedirect() {
@@ -35,7 +35,7 @@ function App() {
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<CourseDetail />} />
           <Route path="lessons/:lessonId" element={<LessonDetail />} />
-          <Route path="progress" element={<ProgressPlaceholder />} />
+          <Route path="progress" element={<Progress />} />
           <Route path="profile" element={<ProfilePlaceholder />} />
         </Route>
       </Route>
