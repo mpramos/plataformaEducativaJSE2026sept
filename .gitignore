@@ -5,6 +5,7 @@ node_modules.previous/
 
 # Production build
 dist/
+.vite/
 
 # Environment variables
 .env
