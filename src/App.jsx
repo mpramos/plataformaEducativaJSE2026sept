@@ -6,7 +6,7 @@ import { useAuth } from './hooks/useAuth'
 import { AppLayout } from './layouts/AppLayout'
 import { CourseDetail } from './pages/CourseDetail'
 import { Courses } from './pages/Courses'
-import { DashboardPlaceholder } from './pages/DashboardPlaceholder'
+import { Dashboard } from './pages/Dashboard'
 import { LessonDetail } from './pages/LessonDetail'
 import { Login } from './pages/Login'
 import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
@@ -31,7 +31,7 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<AppLayout />}>
-          <Route index element={<DashboardPlaceholder />} />
+          <Route index element={<Dashboard />} />
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<CourseDetail />} />
           <Route path="lessons/:lessonId" element={<LessonDetail />} />

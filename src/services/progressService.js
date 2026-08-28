@@ -63,6 +63,12 @@ export async function getUserProgress(userId) {
 }
 
 export async function getUserProgressSummary(userId) {
+  const dashboardData = await getDashboardData(userId)
+
+  return dashboardData.courses
+}
+
+export async function getDashboardData(userId) {
   const [courseContent, progress] = await Promise.all([
     getCourseContent(),
     getUserProgress(userId),
@@ -71,23 +77,63 @@ export async function getUserProgressSummary(userId) {
     progress.map((item) => [item.lesson_id, item]),
   )
 
-  return courseContent
-    .map((course) => {
-      const lessonIds = course.modules.flatMap((module) =>
-        module.lessons.map((lesson) => lesson.id),
-      )
-      const courseProgress = lessonIds
-        .map((lessonId) => progressByLesson.get(lessonId))
-        .filter(Boolean)
-
-      return {
-        id: course.id,
-        title: course.title,
-        hasProgress: courseProgress.length > 0,
-        ...summarizeProgress(lessonIds, courseProgress),
-      }
-    })
+  const courses = courseContent
+    .map((course) => buildCourseSummary(course, progressByLesson))
     .filter((course) => course.hasProgress)
+  const completedLessons = courses.reduce(
+    (total, course) => total + course.completedLessons,
+    0,
+  )
+  const totalLessons = courses.reduce(
+    (total, course) => total + course.totalLessons,
+    0,
+  )
+  const nextLesson = courses
+    .flatMap((course) => course.lessons)
+    .find((lesson) => !lesson.completed)
+
+  return {
+    activeCourses: courses.length,
+    completedLessons,
+    courses,
+    nextLesson: nextLesson ?? null,
+    percentage:
+      totalLessons === 0
+        ? 0
+        : Math.round((completedLessons / totalLessons) * 100),
+    totalLessons,
+  }
+}
+
+function buildCourseSummary(course, progressByLesson) {
+  const lessons = [...course.modules]
+    .sort((first, second) => first.position - second.position)
+    .flatMap((module) =>
+      [...module.lessons]
+        .sort((first, second) => first.position - second.position)
+        .map((lesson) => ({
+          ...lesson,
+          completed: progressByLesson.get(lesson.id)?.completed ?? false,
+          courseId: course.id,
+          courseTitle: course.title,
+          modulePosition: module.position,
+          moduleTitle: module.title,
+        })),
+    )
+  const courseProgress = lessons
+    .map((lesson) => progressByLesson.get(lesson.id))
+    .filter(Boolean)
+
+  return {
+    id: course.id,
+    title: course.title,
+    hasProgress: courseProgress.length > 0,
+    lessons,
+    ...summarizeProgress(
+      lessons.map((lesson) => lesson.id),
+      courseProgress,
+    ),
+  }
 }
 
 export function summarizeProgress(lessonIds, progress) {
@@ -114,7 +160,9 @@ export function summarizeProgress(lessonIds, progress) {
 async function getCourseContent() {
   const { data, error } = await supabase
     .from('courses')
-    .select('id, title, modules(id, lessons(id))')
+    .select(
+      'id, title, modules(id, title, position, lessons(id, title, position))',
+    )
     .order('created_at', { ascending: true })
 
   if (error) throw error
