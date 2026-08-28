@@ -7,6 +7,7 @@ import { AppLayout } from './layouts/AppLayout'
 import { CourseDetail } from './pages/CourseDetail'
 import { Courses } from './pages/Courses'
 import { DashboardPlaceholder } from './pages/DashboardPlaceholder'
+import { LessonDetail } from './pages/LessonDetail'
 import { Login } from './pages/Login'
 import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
 import { ProgressPlaceholder } from './pages/ProgressPlaceholder'
@@ -33,6 +34,7 @@ function App() {
           <Route index element={<DashboardPlaceholder />} />
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<CourseDetail />} />
+          <Route path="lessons/:lessonId" element={<LessonDetail />} />
           <Route path="progress" element={<ProgressPlaceholder />} />
           <Route path="profile" element={<ProfilePlaceholder />} />
         </Route>

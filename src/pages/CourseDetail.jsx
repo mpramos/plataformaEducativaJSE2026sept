@@ -1,21 +1,47 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getCourseById } from '../services/courseService'
+import { ModuleSection } from '../components/courses/ModuleSection'
+import {
+  getCourseById,
+  getLessonsByModuleIds,
+  getModulesByCourse,
+} from '../services/courseService'
 
 export function CourseDetail() {
   const { courseId } = useParams()
   const [course, setCourse] = useState(null)
+  const [modules, setModules] = useState([])
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
     let active = true
 
-    async function loadCourse() {
+    async function loadCourseContent() {
       try {
-        const selectedCourse = await getCourseById(courseId)
+        const [selectedCourse, courseModules] = await Promise.all([
+          getCourseById(courseId),
+          getModulesByCourse(courseId),
+        ])
 
-        if (active) setCourse(selectedCourse)
+        if (!selectedCourse) {
+          if (active) setCourse(null)
+          return
+        }
+
+        const lessons = await getLessonsByModuleIds(
+          courseModules.map((module) => module.id),
+        )
+        const lessonsByModule = groupLessonsByModule(lessons)
+        const modulesWithLessons = courseModules.map((module) => ({
+          ...module,
+          lessons: lessonsByModule[module.id] ?? [],
+        }))
+
+        if (active) {
+          setCourse(selectedCourse)
+          setModules(modulesWithLessons)
+        }
       } catch {
         if (active) {
           setErrorMessage('No pudimos cargar el curso. Inténtalo nuevamente.')
@@ -25,7 +51,7 @@ export function CourseDetail() {
       }
     }
 
-    loadCourse()
+    loadCourseContent()
 
     return () => {
       active = false
@@ -72,7 +98,7 @@ export function CourseDetail() {
     <section aria-labelledby="course-title">
       <BackToCoursesLink />
 
-      <article className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <header className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <h1
           className="text-3xl font-bold tracking-tight text-slate-900"
           id="course-title"
@@ -82,13 +108,41 @@ export function CourseDetail() {
         <p className="mt-4 max-w-3xl leading-7 text-slate-600">
           {course.description || 'Sin descripción disponible.'}
         </p>
+      </header>
 
-        <div className="mt-8 rounded-xl bg-slate-50 p-5 text-slate-600">
-          El contenido de este curso estará disponible en la siguiente fase.
-        </div>
-      </article>
+      <section className="mt-8" aria-labelledby="course-content-title">
+        <h2
+          className="text-2xl font-bold tracking-tight text-slate-900"
+          id="course-content-title"
+        >
+          Contenido del curso
+        </h2>
+
+        {modules.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-slate-200 bg-white p-6 text-slate-600">
+            Este curso aún no tiene módulos disponibles.
+          </p>
+        ) : (
+          <div className="mt-5 space-y-5">
+            {modules.map((module) => (
+              <ModuleSection key={module.id} module={module} />
+            ))}
+          </div>
+        )}
+      </section>
     </section>
   )
+}
+
+function groupLessonsByModule(lessons) {
+  return lessons.reduce((groups, lesson) => {
+    const moduleLessons = groups[lesson.module_id] ?? []
+
+    return {
+      ...groups,
+      [lesson.module_id]: [...moduleLessons, lesson],
+    }
+  }, {})
 }
 
 function BackToCoursesLink() {
