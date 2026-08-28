@@ -4,7 +4,8 @@ import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { useAuth } from './hooks/useAuth'
 import { AppLayout } from './layouts/AppLayout'
-import { CoursesPlaceholder } from './pages/CoursesPlaceholder'
+import { CourseDetail } from './pages/CourseDetail'
+import { Courses } from './pages/Courses'
 import { DashboardPlaceholder } from './pages/DashboardPlaceholder'
 import { Login } from './pages/Login'
 import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
@@ -30,7 +31,8 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<AppLayout />}>
           <Route index element={<DashboardPlaceholder />} />
-          <Route path="courses" element={<CoursesPlaceholder />} />
+          <Route path="courses" element={<Courses />} />
+          <Route path="courses/:courseId" element={<CourseDetail />} />
           <Route path="progress" element={<ProgressPlaceholder />} />
           <Route path="profile" element={<ProfilePlaceholder />} />
         </Route>
