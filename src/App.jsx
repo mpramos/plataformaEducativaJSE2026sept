@@ -3,8 +3,12 @@ import { AuthLoading } from './components/AuthLoading'
 import { GuestRoute } from './components/GuestRoute'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { useAuth } from './hooks/useAuth'
+import { AppLayout } from './layouts/AppLayout'
+import { CoursesPlaceholder } from './pages/CoursesPlaceholder'
+import { DashboardPlaceholder } from './pages/DashboardPlaceholder'
 import { Login } from './pages/Login'
-import { PrivateApp } from './pages/PrivateApp'
+import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
+import { ProgressPlaceholder } from './pages/ProgressPlaceholder'
 import { Register } from './pages/Register'
 
 function HomeRedirect() {
@@ -24,7 +28,12 @@ function App() {
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/app" element={<PrivateApp />} />
+        <Route path="/app" element={<AppLayout />}>
+          <Route index element={<DashboardPlaceholder />} />
+          <Route path="courses" element={<CoursesPlaceholder />} />
+          <Route path="progress" element={<ProgressPlaceholder />} />
+          <Route path="profile" element={<ProfilePlaceholder />} />
+        </Route>
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />
