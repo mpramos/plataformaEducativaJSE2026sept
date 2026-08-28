@@ -6,11 +6,13 @@ import {
   getLessonProgress,
   setLessonCompleted,
 } from '../services/progressService'
+import { getQuizByLessonId } from '../services/quizService'
 
 export function LessonDetail() {
   const { lessonId } = useParams()
   const { user } = useAuth()
   const [lesson, setLesson] = useState(null)
+  const [quiz, setQuiz] = useState(null)
   const [completed, setCompleted] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -22,14 +24,16 @@ export function LessonDetail() {
 
     async function loadLesson() {
       try {
-        const [selectedLesson, savedProgress] = await Promise.all([
+        const [selectedLesson, savedProgress, lessonQuiz] = await Promise.all([
           getLessonById(lessonId),
           getLessonProgress(user.id, lessonId),
+          getQuizByLessonId(lessonId).catch(() => null),
         ])
 
         if (active) {
           setLesson(selectedLesson)
           setCompleted(savedProgress?.completed ?? false)
+          setQuiz(lessonQuiz)
         }
       } catch {
         if (active) {
@@ -151,6 +155,27 @@ export function LessonDetail() {
             </p>
           )}
         </div>
+
+        {quiz && (
+          <section
+            className="mt-8 border-t border-slate-200 pt-6"
+            aria-labelledby="lesson-quiz-title"
+          >
+            <h2
+              className="text-xl font-semibold text-slate-900"
+              id="lesson-quiz-title"
+            >
+              Pon a prueba lo aprendido
+            </h2>
+            <p className="mt-2 text-slate-600">{quiz.title}</p>
+            <Link
+              className="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              to={`/app/quizzes/${quiz.id}`}
+            >
+              Realizar quiz
+            </Link>
+          </section>
+        )}
       </article>
     </section>
   )

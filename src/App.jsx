@@ -11,6 +11,8 @@ import { LessonDetail } from './pages/LessonDetail'
 import { Login } from './pages/Login'
 import { ProfilePlaceholder } from './pages/ProfilePlaceholder'
 import { Progress } from './pages/Progress'
+import { QuizDetail } from './pages/QuizDetail'
+import { QuizResult } from './pages/QuizResult'
 import { Register } from './pages/Register'
 
 function HomeRedirect() {
@@ -35,6 +37,11 @@ function App() {
           <Route path="courses" element={<Courses />} />
           <Route path="courses/:courseId" element={<CourseDetail />} />
           <Route path="lessons/:lessonId" element={<LessonDetail />} />
+          <Route path="quizzes/:quizId" element={<QuizDetail />} />
+          <Route
+            path="quizzes/:quizId/result/:attemptId"
+            element={<QuizResult />}
+          />
           <Route path="progress" element={<Progress />} />
           <Route path="profile" element={<ProfilePlaceholder />} />
         </Route>
