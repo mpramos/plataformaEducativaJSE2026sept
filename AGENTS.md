@@ -8,14 +8,13 @@ Do not commit generated output, dependency caches, IDE metadata, or secrets. Add
 
 ## Build, Test, and Development Commands
 
-No build system or runtime has been configured yet. The first change that adds one must also document its canonical commands here and in the main `README.md`. Prefer a small, consistent command surface, such as:
+The project uses pnpm with Vite. Use the following canonical commands:
 
-- `npm run dev` — start the local development server.
-- `npm test` — run the complete automated test suite.
-- `npm run build` — create a production build.
-- `npm run lint` — check formatting and static-analysis rules.
+- `pnpm dev` — start the local development server.
+- `pnpm build` — create a production build.
+- `pnpm lint` — check static-analysis rules.
 
-These are examples, not currently available commands. Avoid introducing competing scripts that perform the same task.
+No automated test framework has been configured yet. Avoid introducing competing scripts that perform the same task.
 
 ## Coding Style & Naming Conventions
 
